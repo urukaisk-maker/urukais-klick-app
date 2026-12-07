@@ -10,7 +10,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /api/docs
+    healthCheckPath: /api/health
     autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
@@ -28,7 +28,7 @@ services:
       - key: JWT_REFRESH_EXPIRES_IN
         value: 7d
       - key: FRONTEND_URL
-        value: https://urukais-klick.vercel.app
+        value: https://urukais-klick.netlify.app
 
 databases:
   - name: urukais-klick-db

@@ -35,35 +35,29 @@ async function bootstrap() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-  // 🌐 CORS (acepta localhost + dominio del frontend en producción)
-  const allowedOrigins = [
-  'http://localhost',
-  'http://localhost:5173',
-  'http://localhost:4173',
-  process.env.FRONTEND_URL,
-  ...(process.env.CORS_ORIGINS?.split(',') ?? []),
-].filter(Boolean) as string[];
+  // 🌐 CORS: allowlist exacta, sin comodines ni coincidencias por subcadena.
+  const isProd = process.env.NODE_ENV === 'production';
+  const allowedOrigins = new Set(
+    [
+      process.env.FRONTEND_URL,
+      ...(process.env.CORS_ORIGINS?.split(',') ?? []),
+      ...(isProd
+        ? []
+        : ['http://localhost', 'http://localhost:5173', 'http://localhost:4173']),
+    ]
+      .map((origin) => origin?.trim())
+      .filter((origin): origin is string => Boolean(origin)),
+  );
 
-  // CORS flexible para túneles y producción
-app.enableCors({
-  origin: (origin, callback) => {
-    if (
-      !origin ||
-      origin.includes('localhost') ||
-      origin.includes('trycloudflare.com') ||
-      origin.includes('vercel.app') ||
-      origin.includes('onrender.com')
-    ) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true,
-});
-  
   app.enableCors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   });
 
@@ -79,7 +73,6 @@ app.enableCors({
 
   // Railway inyecta PORT automáticamente
   const port = process.env.PORT ?? config.get('PORT') ?? 3000;
-  const isProd = process.env.NODE_ENV === 'production';
 
   // Swagger solo en desarrollo
   if (!isProd) {

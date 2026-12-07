@@ -22,6 +22,7 @@ import { StatsModule } from './stats/stats.module';
 import { SearchModule } from './search/search.module';
 import { GoalsModule } from './goals/goals.module';
 import { PomodoroModule } from './pomodoro/pomodoro.module';
+import { HealthModule } from './health/health.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 
 @Module({
@@ -58,6 +59,7 @@ import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
     SearchModule,
     GoalsModule,
     PomodoroModule,
+    HealthModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
